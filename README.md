@@ -1,2 +1,120 @@
-# Manuale-Descrittivo-ServiceNow
-Guida Manuale ServiceNow
+# 📘 ServiceNow ITSM & Operations: Manuale Tecnico Completo
+
+Manuale di riferimento avanzato e operativo focalizzato sui fondamenti di ServiceNow (IT Service Management). Questo documento è pensato per attività di Help Desk, supporto tecnico di primo e secondo livello (L1/L2) e amministrazione di piattaforma.
+
+---
+
+## 📑 Indice
+1. [Gestione dell'Istanza di Sviluppo](#1-gestione-dellistanza-di-sviluppo)
+2. [Next Experience: Navigazione e Accesso](#2-next-experience-navigazione-e-accesso)
+3. [Elenchi e Filtri (Lists & Condition Builder)](#3-elenchi-e-filtri-lists--condition-builder)
+4. [Gestione dei Moduli Operativi](#4-gestione-dei-moduli-operativi)
+5. [Gestione dei Compiti (Task e Incident Management)](#5-gestione-dei-compiti-task-e-incident-management)
+6. [Analisi della Piattaforma (Platform Analytics & Reporting)](#6-analisi-della-piattaforma-platform-analytics--reporting)
+7. [Gestione della Conoscenza (Knowledge Base)](#7-gestione-della-conoscenza-knowledge-base)
+8. [Catalogo di Servizio (Service Catalog)](#8-catalogo-di-servizio-service-catalog)
+9. [Agente Virtuale (Virtual Agent)](#9-agente-virtuale-virtual-agent)
+
+---
+
+## 1. Gestione dell'Istanza di Sviluppo
+
+L'ambiente di apprendimento e test si basa su un'istanza cloud dedicata di ServiceNow (Developer Instance).
+
+* **Scadenza dell'Istanza:** Le istanze di prova hanno una durata limitata nel tempo (es. 3 giorni residui). È fondamentale monitorare la scadenza ed eventualmente richiedere un'estensione per non perdere il lavoro di configurazione.
+* **Proroghe e Gestione Risorse:** La piattaforma permette di gestire i cicli di vita dell'istanza (richiesta estensioni e reset dei dati di test), assicurando la continuità operativa per i moduli di laboratorio.
+
+---
+
+## 2. Next Experience: Navigazione e Accesso
+
+L'interfaccia moderna di ServiceNow (**Next Experience**) è progettata per ottimizzare il flusso di lavoro degli operatori IT.
+
+* **Banner Frame (Barra Superiore):**
+  * Contiene la ricerca globale (**Search**), che permette di trovare rapidamente record, articoli della Knowledge Base e utenti in tutta l'istanza.
+  * Gestisce i collegamenti rapidi ai **Preferiti** (Favorite), la **Cronologia** (History) delle pagine visitate e il menu utente per le impostazioni personali (lingua, fuso orario, temi).
+* **Application Navigator (Menu Laterale "All"):**
+  * La barra di navigazione universale situata a sinistra.
+  * Sfrutta il filtro testuale in alto per accedere istantaneamente a qualsiasi modulo o tabella senza dover navigare manualmente tra le categorie gerarchiche.
+
+---
+
+## 3. Elenchi e Filtri (Lists & Condition Builder)
+
+Le tabelle di ServiceNow permettono di visualizzare, ordinare e manipolare grandi volumi di dati operativi.
+
+* **Personalizzazione delle Colonne (List Header & Gear Icon):**
+  * Tramite l'icona dell'ingranaggio è possibile aggiungere o rimuovere colonne (campi) dalla visualizzazione tabellare in base alle proprie esigenze di analisi (es. aggiungere *Priority* o *Assignment group*).
+* **Condition Builder (Costruttore di Condizioni):**
+  * Permette di filtrare i record combinando operatori logici (`AND`, `OR`). Esempio tipico: filtrare tutti gli incidenti con `State != Closed` E `Assignment group is not empty`.
+* **List Editor (Modifica in Blocco):**
+  * Consente di modificare i dati direttamente dalla tabella con un doppio clic sulla cella.
+  * Sfruttando il tasto **Shift (Maiusc)** e trascinando la selezione del mouse su più righe, è possibile applicare un aggiornamento massivo (bulk update) e confermare l'operazione cliccando sull'icona della **spunta verde**.
+  * *Regola di Coerenza:* Quando si modifica l'operatore assegnato (*Assigned to*), il sistema verifica che quest'ultimo appartenga effettivamente al gruppo di competenza (*Assignment group*), pena il blocco del salvataggio.
+
+---
+
+## 4. Gestione dei Moduli Operativi
+
+I moduli rappresentano le singole viste funzionali all'interno delle applicazioni di ServiceNow.
+
+* **Separazione dei flussi:** Distinzione netta tra moduli di creazione (*Create New*), code di lavoro attive (*Open / In Progress*), e viste personali (*Assigned to me*).
+* **Viste di Ruolo (Views):** A seconda del profilo o dell'esigenza (es. vista *Self Service* per gli utenti finali vs vista *ITIL* per i tecnici), i campi visibili sui moduli (*Forms*) cambiano per mostrare solo le informazioni rilevanti.
+
+---
+
+## 5. Gestione dei Compiti (Task e Incident Management)
+
+Nel framework ITSM, il **Task** è l'unità fondamentale di tracciamento del lavoro.
+
+* **Tipologie di Record:**
+  * **Incident:** Interruzione non pianificata o degrado di un servizio IT (focus sul ripristino rapido).
+  * **Service Request:** Richiesta standard di beni o servizi dal catalogo.
+  * **Problem:** Analisi della causa radice (*Root Cause Analysis*) per prevenire incidenti ricorrenti.
+* **Campi Chiave della Form:**
+  * `Caller`: L'utente che subisce il disservizio.
+  * `Priority`: Calcolata automaticamente in base all'incrocio tra *Impact* (impatto sul business) e *Urgency* (tempistica richiesta).
+  * `Assignment Group` & `Assigned to`: Team di competenza e operatore incaricato.
+* **Tracciabilità e Comunicazione (Note):**
+  * **Work Notes (Note di lavoro):** Visibili esclusivamente al team tecnico. Utilizzate per log di diagnostica, comandi eseguiti e appunti interni.
+  * **Additional Comments (Commenti aggiuntivi):** Visibili anche all'utente finale (tramite portale o email) per comunicare aggiornamenti sullo stato della pratica.
+  * **Activity Stream:** Cronologia immodificabile che registra ogni singola azione, modifica di stato o nota inserita nel tempo.
+
+---
+
+## 6. Analisi della Piattaforma (Platform Analytics & Reporting)
+
+L'ambiente di **Platform Analytics** permette di trasformare i dati operativi in metriche visive per il controllo e la gestione del servizio.
+
+* **Reports (Report Tradizionali):**
+  * Generazione di grafici a barre, a torta o tabelle pivot basate sui dati in tempo reale delle tabelle (es. distribuzione degli incidenti aperti per gruppo o priorità).
+* **Dashboards:**
+  * Pannelli di controllo unificati che raggruppano più report e widget per offrire ai Team Leader e ai manager una panoramica immediata delle performance del supporto.
+* **Performance Analytics (PA):**
+  * Raccolta e storicizzazione dei dati nel tempo tramite *Data Collector* per monitorare i KPI (Key Performance Indicators) a lungo termine e identificare i trend di carico di lavoro.
+
+---
+
+## 7. Gestione della Conoscenza (Knowledge Base)
+
+Il modulo di Knowledge Management serve a raccogliere, validare e condividere soluzioni tecniche e guide procedurali.
+
+* **Articoli di Knowledge:** Documenti strutturati consultabili dagli operatori di Help Desk (per accelerare la risoluzione dei ticket ricorrenti) o pubblicati sul portale per gli utenti finali (Self-Help).
+* **Ciclo di vita:** Creazione, revisione, pubblicazione e archiviazione degli articoli basati su ruoli e permessi specifici.
+
+---
+
+## 8. Catalogo di Servizio (Service Catalog)
+
+Il punto di contatto strutturato attraverso cui gli utenti richiedono beni, hardware, software o servizi IT autorizzati.
+
+* **Item del Catalogo:** Singoli servizi o prodotti richiedibili tramite moduli guidati (*Order Guides*, *Catalog Items*).
+* **Flussi di Approvazione:** Automazione dei processi di autorizzazione gerarchica o tecnica prima che la richiesta venga presa in carico dai reparti operativi.
+
+---
+
+## 9. Agente Virtuale (Virtual Agent)
+
+Strumento di intelligenza conversazionale integrato in ServiceNow.
+
+* **Automazione del supporto di primo livello:** Chatbot configurabili per guidare gli utenti nella risoluzione autonoma di problemi comuni, nella ricerca di articoli KB o nell'apertura automatica di ticket senza l'intervento umano diretto.
