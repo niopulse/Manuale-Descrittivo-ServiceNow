@@ -23,8 +23,8 @@ Manuale di riferimento avanzato e operativo focalizzato sui fondamenti di Servic
 
 L'ambiente di apprendimento e test si basa su un'istanza cloud dedicata di ServiceNow (Developer Instance).
 
-- **Scadenza dell'Istanza:** Le istanze di prova hanno una durata limitata nel tempo (es. 3 giorni residui). È fondamentale monitorare la scadenza ed eventualmente richiedere un'estensione per non perdere il lavoro di configurazione.
-- **Proroghe e Gestione Risorse:** La piattaforma permette di gestire i cicli di vita dell'istanza (richiesta estensioni e reset dei dati di test), assicurando la continuità operativa per i moduli di laboratorio.
+- **Ibernazione dell'Istanza:** Le Personal Developer Instance (PDI) si ibernano dopo un periodo di inattività (indicativamente una decina di giorni) e si risvegliano dal portale developer. Se l'inattività continua a lungo, l'istanza può essere rilasciata e il lavoro perso: conviene salvare le configurazioni importanti in update set o source control.
+- **Gestione Risorse:** Dal portale developer si gestisce il ciclo di vita dell'istanza (risveglio, reset dei dati di test, rilascio), assicurando la continuità operativa per i moduli di laboratorio.
 
 ---
 
@@ -52,7 +52,7 @@ Le tabelle di ServiceNow permettono di visualizzare, ordinare e manipolare grand
 - **List Editor (Modifica in Blocco):**
   * Consente di modificare i dati direttamente dalla tabella con un doppio clic sulla cella.
   * Sfruttando il tasto **Shift (Maiusc)** e trascinando la selezione del mouse su più righe, è possibile applicare un aggiornamento massivo (bulk update) e confermare l'operazione cliccando sull'icona della **spunta verde**.
-  * *Regola di Coerenza:* Quando si modifica l'operatore assegnato (*Assigned to*), il sistema verifica che quest'ultimo appartenga effettivamente al gruppo di competenza (*Assignment group*), pena il blocco del salvataggio.
+  * *Nota:* Di base ServiceNow non obbliga *Assigned to* ad appartenere all'*Assignment group*: quando quel vincolo esiste, deriva da configurazioni specifiche dell'istanza (reference qualifier, data lookup o regole custom).
 
 ---
 
@@ -76,12 +76,12 @@ Nel framework ITSM, il **Task** è l'unità fondamentale di tracciamento del lav
   * **Change Request:** Proposta strutturata di modifica all'infrastruttura IT di produzione (richiede analisi rischi e piano di rollback).
 - **Campi Chiave della Form:**
   * `Caller`: L'utente che subisce il disservizio.
-  * `Priority`: Calcolata automaticamente in base all'incrocio tra *Impact* (impatto sul business) e *Urgency* (tempistica richiesta).
+  * `Priority`: Deriva dalla matrice *Impact* (impatto sul business) × *Urgency* (tempistica richiesta), configurabile tramite data lookup: non è un campo da impostare a piacere.
   * `Assignment Group` & `Assigned to`: Team di competenza e operatore incaricato.
 - **Tracciabilità e Comunicazione (Note):**
   * **Work Notes (Note di lavoro):** Visibili esclusivamente al team tecnico. Utilizzate per log di diagnostica, comandi eseguiti e appunti interni.
   * **Additional Comments (Commenti aggiuntivi):** Visibili anche all'utente finale (tramite portale o email) per comunicare aggiornamenti sullo stato della pratica.
-  * **Activity Stream:** Cronologia immodificabile che registra ogni singola azione, modifica di stato o nota inserita nel tempo.
+  * **Activity Stream:** Cronologia che mostra azioni, modifiche di stato e note inserite nel tempo. Per l'audit vero e proprio la fonte è la tabella `sys_audit`, se abilitata per quella tabella.
 
 ---
 
@@ -94,7 +94,7 @@ L'ambiente di **Platform Analytics** permette di trasformare i dati operativi in
 - **Dashboards:**
   * Pannelli di controllo unificati che raggruppano più report e widget per offrire ai Team Leader e ai manager una panoramica immediata delle performance del supporto.
 - **Performance Analytics (PA):**
-  * Raccolta e storicizzazione dei dati nel tempo tramite *Data Collector* per monitorare i KPI (Key Performance Indicators) a lungo termine e identificare i trend di carico di lavoro.
+  * Raccolta e storicizzazione dei dati nel tempo tramite job di data collection schedulati, che alimentano indicatori con breakdown: senza job attivi gli indicatori restano vuoti. Serve a monitorare i KPI a lungo termine e identificare i trend di carico di lavoro.
 
 ---
 
@@ -103,7 +103,7 @@ L'ambiente di **Platform Analytics** permette di trasformare i dati operativi in
 Il modulo di Knowledge Management serve a raccogliere, validare e condividere soluzioni tecniche e guide procedurali.
 
 - **Articoli di Knowledge:** Documenti strutturati consultabili dagli operatori di Help Desk (per accelerare la risoluzione dei ticket ricorrenti) o pubblicati sul portale per gli utenti finali (Self-Help).
-- **Ciclo di vita:** Creazione, revisione, pubblicazione e archiviazione degli articoli basati su ruoli e permessi specifici.
+- **Ciclo di vita:** Gli articoli passano per stati precisi — Draft, revisione/approvazione, Published, Archived/Retired — in base a ruoli e permessi specifici. Un buon articolo KB nasce spesso dalla soluzione di un Incident o da un Known Error di un Problem.
 
 ---
 
@@ -152,12 +152,22 @@ Comprendere i mattoni fondamentali che compongono il database e il funzionamento
 Concetti fondamentali per la gestione delle modifiche, la sicurezza e la configurazione della piattaforma.
 
 - **Application Scope (Ambito dell'Applicazione):**
-  * Il perimetro logico di sicurezza e isolamento che delimita script, tabelle e configurazioni custom, evitando che interferiscano con le funzionalità standard del sistema.
+  * Il perimetro logico di sicurezza e isolamento che delimita script, tabelle e configurazioni custom, evitando che interferiscano con le funzionalità standard del sistema. Le applicazioni custom vivono in uno scope proprio (prefisso `x_`); lo scope Global è da evitare per i nuovi sviluppi.
 - **Update Set (Set di Aggiornamento):**
-  * Contenitore speciale che registra tutte le modifiche di configurazione (campi, regole, moduli, flussi) effettuate in un'istanza di Development per poterle esportare e importare in modo sicuro nell'istanza di Production.
+  * Contenitore che registra le modifiche di configurazione (campi, regole, moduli, flussi) effettuate in un'istanza di Development per esportarle e importarle in Test e Production. Cattura la configurazione, non i dati operativi come i ticket.
 - **Out-of-the-Box (OOTB):**
   * Tutte le funzionalità, tabelle, moduli e flussi fornite di serie da ServiceNow senza la necessità di personalizzazioni o codice custom.
 - **ACL (Access Control List):**
   * Regole di sicurezza che controllano gli accessi in lettura, scrittura, creazione e cancellazione (CRUD) su tabelle e campi specifici in base ai ruoli utente.
 - **Flow Designer:**
   * L'ambiente grafico di orchestrazione e automazione visiva per creare flussi di approvazione e processi di lavoro senza scrivere codice complesso.
+
+---
+
+## 12. Termini da Ripassare Prima di un Colloquio
+
+- **SLA / OLA / UC:** Lo SLA è l'impegno verso l'utente (es. risolvere entro 8 ore lavorative), l'OLA è l'accordo interno tra team, l'Underpinning Contract è il contratto con un fornitore esterno. Attenzione alla differenza tra tempo di risposta e tempo di risoluzione.
+- **Problem vs Incident:** L'Incident si chiude ripristinando il servizio; il Problem cerca la causa radice per evitare che si ripeta. Il workaround è la soluzione temporanea, il Known Error è il problema documentato con la sua soluzione.
+- **Change:** Standard (pre-approvato, a basso rischio), Normal (passa dal CAB) ed Emergency (urgente, approvazione rapida). Ogni Change serio ha analisi dei rischi e piano di rollback.
+- **CMDB:** Il database dei Configuration Item (server, applicazioni, servizi) e delle loro relazioni: serve a capire l'impatto di un guasto o di una modifica.
+- **Ruoli base:** `itil` per gli operatori di supporto, `admin` per gli amministratori di piattaforma. Principio da ricordare: minimo privilegio, mai admin a tutti.
